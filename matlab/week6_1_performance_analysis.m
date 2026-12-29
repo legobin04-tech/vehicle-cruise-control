@@ -2,7 +2,22 @@ clc
 close all
 
 %% 1. Run Simulink model and load data
-modelName = "week6_6_final_tuned_controller";
+projectRoot = fileparts(fileparts(mfilename('fullpath')));
+addpath(fullfile(projectRoot, 'simulink'));
+artifactFolder = fullfile(projectRoot, 'slprj');
+Simulink.fileGenControl('set', 'CacheFolder', artifactFolder, ...
+    'CodeGenFolder', artifactFolder, 'createDir', true, 'keepPreviousPath', false);
+m = 1500;
+rho = 1.225;
+Cd = 0.30;
+A_front = 2.2;
+Cr = 0.015;
+g = 9.81;
+v0 = 20;
+Kp = 500;
+Ki = 25;
+Kd = 500;
+modelName = "week6_1_performance_logging";
 
 out = sim(modelName);
 simData = out.simData;
@@ -143,13 +158,13 @@ linkaxes(axes_list, "x");
 title(layout, "Cruise Control Grade-Disturbance Performance");
 
 writetable(performanceMetrics, ...
-    "week6_6_baseline_metrics.csv");
+    fullfile(artifactFolder, "week6_1_baseline_metrics.csv"));
 
-save("week6_6_baseline_results.mat", ...
+save(fullfile(artifactFolder, "week6_1_baseline_results.mat"), ...
     "performanceMetrics", ...
     "t", "v_ref", "v", "e", ...
     "theta_deg", "F_throttle", "F_brake");
 
 exportgraphics(gcf, ...
-    "week6_6_baseline_response.png", ...
+    fullfile(artifactFolder, "week6_1_baseline_response.png"), ...
     "Resolution", 300);

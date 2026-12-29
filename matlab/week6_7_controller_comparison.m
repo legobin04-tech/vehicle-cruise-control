@@ -1,6 +1,18 @@
 clc;
 close all;
 
+projectRoot = fileparts(fileparts(mfilename('fullpath')));
+addpath(fullfile(projectRoot, 'simulink'));
+artifactFolder = fullfile(projectRoot, 'slprj');
+Simulink.fileGenControl('set', 'CacheFolder', artifactFolder, ...
+    'CodeGenFolder', artifactFolder, 'createDir', true, 'keepPreviousPath', false);
+m = 1500;
+rho = 1.225;
+Cd = 0.30;
+A_front = 2.2;
+Cr = 0.015;
+g = 9.81;
+v0 = 20;
 targetSpeed = 30;
    
 %% 비교할 Simulink 모델
@@ -177,21 +189,11 @@ idxReturn  = tCommon >= 90 & tCommon <= 150;
 idxDisturbance = tCommon >= 30;
 
 %% 전체 구간 오차 성능
-rmseBase = sqrt(mean(eBase.^2));
-rmseTuned = sqrt(mean(eTuned.^2));
-
-maeBase = mean(abs(eBase));
-maeTuned = mean(abs(eTuned));
-
-iaeBase = trapz(tCommon, abs(eBase));
-iaeTuned = trapz(tCommon, abs(eTuned));
-
-%% 경사 외란 구간 RMSE
-disturbanceRmseBase = sqrt( ...
-    mean(eBase(idxDisturbance).^2));
-
-disturbanceRmseTuned = sqrt( ...
-    mean(eTuned(idxDisturbance).^2));
+% Integrate each original signal before resampling for plots and peak comparisons.
+[rmseBase, maeBase, iaeBase, disturbanceRmseBase] = ...
+    trackingMetrics(tBase, yBase(:, COL_VREF) - yBase(:, COL_V));
+[rmseTuned, maeTuned, iaeTuned, disturbanceRmseTuned] = ...
+    trackingMetrics(tTuned, yTuned(:, COL_VREF) - yTuned(:, COL_V));
 
 %% 구간별 최대 속도 편차
 startupOvershootBase = max( ...
@@ -297,3 +299,14 @@ kpiTable = table( ...
 
 fprintf("\n=== 기본 제어기 vs 튜닝 제어기 KPI ===\n");
 disp(kpiTable);
+
+function [rmse, mae, iae, disturbanceRMSE] = trackingMetrics(t, e)
+    duration = t(end) - t(1);
+    d = t >= 30;
+    td = t(d);
+    assert(all(diff(t) >= 0) && duration > 0 && numel(td) >= 2 && td(end) > td(1));
+    rmse = sqrt(trapz(t, e.^2) / duration);
+    iae = trapz(t, abs(e));
+    mae = iae / duration;
+    disturbanceRMSE = sqrt(trapz(td, e(d).^2) / (td(end) - td(1)));
+end

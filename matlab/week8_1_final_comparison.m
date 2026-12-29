@@ -5,7 +5,7 @@ close all;
 scriptPath = mfilename('fullpath');
 
 if isempty(scriptPath)
-    error('스크립트를 week8_2_final_comparison.m으로 저장하세요.');
+    error('스크립트를 week8_1_final_comparison.m으로 저장하세요.');
 end
 
 matlabFolder   = fileparts(scriptPath);
@@ -121,7 +121,7 @@ end
 %% 5. 최종 비교 시뮬레이션
 results = struct([]);
 
-fprintf('=== Week 8-2 최종 비교 시뮬레이션 ===\n');
+fprintf('=== Week 8-1 최종 비교 시뮬레이션 ===\n');
 
 for k = 1:numCases
     currentModel = char(modelNames(k));
@@ -446,7 +446,7 @@ ax.YColor = 'k';
 %% 13. 결과 저장
 resultFile = fullfile( ...
     artifactFolder, ...
-    'week8_2_final_comparison_results.mat');
+    'week8_1_final_comparison_results.mat');
 
 save(resultFile, ...
     'finalSpeedKPI', ...
@@ -454,7 +454,7 @@ save(resultFile, ...
     'controllerImprovement', ...
     'results');
 
-fprintf('\n=== Week 8-2 완료 ===\n');
+fprintf('\n=== Week 8-1 완료 ===\n');
 fprintf('결과 저장 위치: %s\n', resultFile);
 
 

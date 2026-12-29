@@ -31,3 +31,9 @@ sfprj/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Simulink backups and old one-off runs
+*.slx.bak
+/week6_*_results.mat
+/week6_*_response.png
+/week6_*_metrics.csv

@@ -3,12 +3,12 @@ close all;
 
 %% 1. 프로젝트 및 Simulink 생성 파일 경로 설정
 % 이 스크립트가 다음 위치에 있다고 가정:
-% vehicle-cruise-control\matlab\week7_3_combined_robustness.m
+% vehicle-cruise-control\matlab\week7_4_kpi_calculation_unify.m
 
 scriptPath = mfilename('fullpath');
 
 if isempty(scriptPath)
-    error(['스크립트를 week7_3_combined_robustness.m으로 저장한 뒤 ' ...
+    error(['스크립트를 week7_4_kpi_calculation_unify.m으로 저장한 뒤 ' ...
            '다시 실행하세요.']);
 end
 
@@ -217,8 +217,27 @@ speedKPI = table( ...
     'Return_Drop_mps', ...
     'Final_Error_mps'});
 
+% Example design targets for this study, independent of simulation status.
+rmseLimit = 1.0;  % m/s, strict
+peakLimit = 2.0;  % m/s, inclusive
+peakError = nan(numCases, 1);
+for k = 1:numCases
+    d = timeData{k} >= 30;
+    peakError(k) = max(abs(referenceData{k}(d) - speedData{k}(d)));
+end
+speedKPI.Peak_Abs_Error_After30_mps = peakError;
+speedKPI.RMSE_OK = disturbanceRMSE < rmseLimit;
+speedKPI.Peak_OK = peakError <= peakLimit;
+speedKPI.MeetsTargets = (status == "정상") & speedKPI.RMSE_OK & speedKPI.Peak_OK;
+
 fprintf('\n\n=== 질량-Cd 복합 속도 성능 KPI ===\n');
 disp(speedKPI);
+dataFolder = fullfile(projectRoot, 'report', 'data');
+if ~isfolder(dataFolder)
+    mkdir(dataFolder);
+end
+summaryColumns = {'Mass_kg', 'Cd', 'Disturbance_RMSE_mps', 'Peak_Abs_Error_After30_mps'};
+writetable(speedKPI(:,summaryColumns), fullfile(dataFolder, 'week7_robustness.csv'));
 
 
 %% 8. 액추에이터 및 에너지 KPI 표
@@ -248,7 +267,7 @@ disp(energyKPI);
 
 
 %% 9. 속도 그래프
-figure('Name', 'Week 7-3 Combined Robustness', ...
+figure('Name', 'Week 7-4 Combined Robustness', ...
        'Color', 'w');
 
 hold on;
@@ -343,9 +362,10 @@ legend('Traction Energy', 'Brake Energy', ...
 %% 13. 결과 저장
 resultFile = fullfile( ...
     artifactFolder, ...
-    'week7_3_combined_robustness_results.mat');
+    'week7_4_unified_kpi_results.mat');
 
 save(resultFile, ...
+    'rmseLimit', 'peakLimit', ...
     'speedKPI', ...
     'energyKPI', ...
     'timeData', ...

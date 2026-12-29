@@ -27,21 +27,9 @@ end
 
 
 %% 2. Week 8-1 결과 불러오기
-% 기존 파일명과 변경한 파일명을 모두 확인한다.
-
-resultFile1 = fullfile( ...
-    artifactFolder, ...
-    'week8_1_final_comparison_results.mat');
-
-resultFile2 = fullfile( ...
-    artifactFolder, ...
-    'week8_2_final_comparison_results.mat');
-
-if isfile(resultFile1)
-    resultFile = resultFile1;
-elseif isfile(resultFile2)
-    resultFile = resultFile2;
-else
+% Only read the matching run from Week 8-1.
+resultFile = fullfile(artifactFolder, 'week8_1_final_comparison_results.mat');
+if ~isfile(resultFile)
     error(['최종 비교 결과 MAT 파일을 찾을 수 없습니다.' newline ...
            'week8_1_final_comparison을 먼저 실행하세요.']);
 end

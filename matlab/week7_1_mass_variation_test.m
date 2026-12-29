@@ -3,6 +3,7 @@ close all
 
 scriptFolder = fileparts(mfilename('fullpath'));
 projectRoot  = fileparts(scriptFolder);
+addpath(fullfile(projectRoot, 'simulink'));
 artifactFolder = fullfile(projectRoot, 'slprj');
 
 Simulink.fileGenControl('set', ...
@@ -243,11 +244,13 @@ for k = 1:numberOfCases
     end
 
     %% 오차 지표
-    overallRMSE(k) = sqrt( ...
-        mean(speedError.^2));
-
-    disturbanceRMSE(k) = sqrt( ...
-        mean(speedError(idxDisturbance).^2));
+    % Integrate before interpolation so solver step density does not bias RMSE.
+    rawError = yOriginal(:, COL_VREF) - yOriginal(:, COL_V);
+    d = tOriginal >= 30;
+    td = tOriginal(d);
+    overallRMSE(k) = sqrt(trapz(tOriginal, rawError.^2) / ...
+        (tOriginal(end) - tOriginal(1)));
+    disturbanceRMSE(k) = sqrt(trapz(td, rawError(d).^2) / (td(end) - td(1)));
 
     %% 경사 구간 최대 편차
     uphillDrop(k) = max( ...
